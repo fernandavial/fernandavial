@@ -1,0 +1,69 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum PurchaseOrderStatus {
+  PENDENTE
+  RECEBIDO
+  CANCELADO
+}
+
+enum StockMovementType {
+  ENTRADA
+  SAIDA
+  AJUSTE
+}
+
+model Supplier {
+  id        String  @id @default(uuid())
+  nome      String
+  email     String?
+  telefone  String?
+  createdAt DateTime @default(now())
+
+  items     Item[]
+}
+
+model Item {
+  id             String   @id @default(uuid())
+  nome           String
+  descricao      String?
+  qtdAtual       Int
+  qtdMinima      Int
+  valorUnitario  Decimal   @db.Decimal(10, 2)
+  descontinuado  Boolean   @default(false)
+  supplierId     String
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  supplier       Supplier  @relation(fields: [supplierId], references: [id])
+  purchaseOrders PurchaseOrder[]
+  stockMoves     StockMovement[]
+}
+
+model PurchaseOrder {
+  id         String   @id @default(uuid())
+  itemId     String
+  quantidade Int
+  status     PurchaseOrderStatus
+  dataPedido DateTime
+  prazoDias  Int
+
+  item       Item     @relation(fields: [itemId], references: [id])
+}
+
+model StockMovement {
+  id        String   @id @default(uuid())
+  itemId    String
+  tipo      StockMovementType
+  quantidade Int
+  motivo    String?
+  createdAt DateTime @default(now())
+
+  item      Item     @relation(fields: [itemId], references: [id])
+}
